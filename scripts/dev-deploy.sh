@@ -344,7 +344,9 @@ create_secret() {
         exchange_svc="${REDIS_RELEASE}-valkey-primary"
     fi
     local redis_url="redis://${exchange_svc}.${NAMESPACE}.svc.cluster.local:6379/0"
-    local postgresql_url="postgresql://postgres:${POSTGRESQL_PASSWORD}@${POSTGRESQL_RELEASE}.${NAMESPACE}.svc.cluster.local:5432/postgres"
+    # Bitnami PostgreSQL here has no TLS. llm-d-async's SQL transport rejects a
+    # URL without an explicit sslmode (the default, prefer, can fall back to plaintext).
+    local postgresql_url="postgresql://postgres:${POSTGRESQL_PASSWORD}@${POSTGRESQL_RELEASE}.${NAMESPACE}.svc.cluster.local:5432/postgres?sslmode=disable"
 
     kubectl create secret generic "${APP_SECRET_NAME}" \
         --namespace "${NAMESPACE}" \
